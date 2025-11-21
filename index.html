@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mmebusem - Twi Proverb Generator</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-gold': '#FFD700', // Gold accent color
+                        'secondary-maroon': '#800000', // Deep maroon for contrast
+                        'background-cream': '#FAF0E6', // Creamy background
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Apply a nice background texture/gradient */
+        body {
+            background-color: #FAF0E6;
+            background-image: linear-gradient(135deg, #FAF0E6 0%, #F5F5DC 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 font-sans">
+
+    <!-- Main Content Card -->
+    <div id="proverb-card" class="w-full max-w-2xl bg-white shadow-2xl rounded-xl p-8 md:p-12 transition-all duration-500 hover:shadow-primary-gold/50 border-t-8 border-primary-gold">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-serif font-bold text-secondary-maroon mb-2">
+                Mmebusem
+            </h1>
+            <p class="text-xl text-gray-600">Wisdom from the Akan (Twi) people</p>
+        </header>
+
+        <!-- Proverb Display Area -->
+        <div class="text-center mb-8">
+            <!-- Twi Proverb -->
+            <p id="twi-proverb" class="text-3xl md:text-4xl font-serif font-bold italic text-gray-800 mb-4 transition-opacity duration-300">
+                Loading Twi Wisdom...
+            </p>
+
+            <!-- English Translation -->
+            <p id="english-translation" class="text-lg md:text-xl text-secondary-maroon font-semibold border-b-2 border-primary-gold inline-block pb-1">
+                Loading Translation...
+            </p>
+        </div>
+
+        <!-- Explanation Section -->
+        <div class="p-6 bg-background-cream/70 rounded-lg border border-gray-200">
+            <h3 class="text-lg font-bold text-gray-700 mb-3 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary-gold mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+                Meaning (Akyiri nkyerɛaseɛ)
+            </h3>
+            <p id="explanation" class="text-gray-700 leading-relaxed transition-opacity duration-300">
+                The deep meaning will appear here.
+            </p>
+        </div>
+
+        <!-- Button -->
+        <div class="text-center mt-8">
+            <button id="next-proverb-btn" class="px-8 py-3 bg-secondary-maroon text-white font-bold rounded-full shadow-lg hover:bg-primary-gold hover:text-secondary-maroon transition duration-300 ease-in-out transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary-gold/50">
+                Next Proverb (Mmebusɛm Foforo)
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. Data Structure: Twi Proverbs (Mmebusem)
+        // This expanded array serves as the non-API/non-database storage for the proverbs.
+        const proverbs = [
+            {
+                twi: "Abofra a ɔntaa ne papa nkyi no, ɔnhunu nneɛma a ɛyɛ fɛ.",
+                english: "The child who does not follow his father will not see beautiful things.",
+                explanation: "This proverb encourages respect for elders, obedience, and learning from those who have more experience and wisdom. By following the path of those who came before, one gains knowledge and sees the good things life has to offer.",
+                keywords: "Respect, Guidance, Experience"
+            },
+            {
+                twi: "Hwɛ wo ho, na wo ho yɛ wo de.",
+                english: "Take care of yourself, for your body is your own.",
+                explanation: "A powerful message emphasizing the importance of self-care, personal responsibility, and prioritizing one's own health and well-being above all else, as your body is your most valuable possession.",
+                keywords: "Self-Care, Health, Responsibility"
+            },
+            {
+                twi: "Kukuru nnim a, kyerɛ no.",
+                english: "If the snail does not know, show it.",
+                explanation: "This highlights the value of patience, teaching, and mentorship. It means that if someone is ignorant or inexperienced (like a slow snail), one should take the time to guide and instruct them.",
+                keywords: "Patience, Teaching, Mentorship"
+            },
+            {
+                twi: "Obi nnim ne yɔnko adze.",
+                english: "No one knows his friend's matter.",
+                explanation: "This proverb cautions against judging others quickly. It reminds us that everyone has their own hidden struggles, burdens, or secrets that are not visible to the outside world, promoting empathy and caution.",
+                keywords: "Empathy, Caution, Privacy"
+            },
+            {
+                twi: "Wo bɛyɛɛ obi ba a, na wo bɛyɛɛ wo ba.",
+                english: "If you would serve another's child, you will serve your own.",
+                explanation: "The core meaning is about practice and preparation. The way you treat others (or their responsibilities) is practice for how you will handle your own in the future. It encourages treating all things with diligence.",
+                keywords: "Diligence, Practice, Preparation"
+            },
+            {
+                twi: "Sɛ woankyea wo nanmu a, woanhu akyiri.",
+                english: "If you do not bend your leg, you will not see behind you.",
+                explanation: "This is a literal and figurative proverb. It means you must make an effort or change your position to gain a different perspective. Change requires effort and sacrifice.",
+                keywords: "Effort, Perspective, Change"
+            },
+            {
+                twi: "Ɔkra a ɔde akwadaa ba a, na ɔde ne nsa ba.",
+                english: "The cat that brings a kitten brings its hand.",
+                explanation: "It means that a person who brings a new problem or responsibility also brings the means (the 'hand') to solve or handle it. Don't worry too much; resources will follow the need.",
+                keywords: "Resourcefulness, Problem-Solving, Assurance"
+            },
+            // --- ADDED PROVERBS TO INCREASE VARIETY ---
+            {
+                twi: "Obiara nkyere obi kwan.",
+                english: "Everyone shows his own way.",
+                explanation: "People have different life paths, experiences, and methods. It is a reminder that no one is forced to follow another's exact path, and individuality should be respected.",
+                keywords: "Individuality, Path, Choice"
+            },
+            {
+                twi: "Akoma yɛ dɛn na yɛde kyere obi.",
+                english: "The heart is too deep to show someone.",
+                explanation: "This emphasizes that a person's true intentions, feelings, and thoughts are often hidden or known only to themselves. It teaches prudence and caution when dealing with others.",
+                keywords: "Intention, Trust, Hidden meaning"
+            },
+            {
+                twi: "Adeɛ kyɛ yɛ a, ɛyɛ yie.",
+                english: "If a matter lingers, it improves.",
+                explanation: "A classic saying about the virtue of patience. Difficult situations or challenges often resolve themselves or become more manageable if one simply waits and allows time to pass.",
+                keywords: "Patience, Time, Improvement"
+            },
+            {
+                twi: "Ani a ennyae su no, ɛnyɛ mmere.",
+                english: "The eye that does not stop crying is not ready.",
+                explanation: "Before embarking on a new venture or commitment, one must be fully healed from past hurts or emotional burdens. Don't rush into new things when you are still struggling.",
+                keywords: "Healing, Readiness, Reflection"
+            },
+            {
+                twi: "Yɛde abofra kyerɛ ne papa.",
+                english: "A child is used to show their father.",
+                explanation: "The behavior, manners, and success (or failure) of a child directly reflect the character and teaching of the parents. Children are a public measure of parental effort.",
+                keywords: "Parenting, Legacy, Reflection"
+            },
+            {
+                twi: "Woho ahyia wo a, na wo nsa akyia wo.",
+                english: "If your body is gathered, your hand is gathered.",
+                explanation: "This proverb speaks to the power of unity and cooperation. When people come together (body gathered), their combined effort (hand gathered) is much stronger and more effective.",
+                keywords: "Unity, Cooperation, Strength"
+            },
+            {
+                twi: "Nsatea nyinaa nnyɛ pɛ.",
+                english: "All fingers are not equal.",
+                explanation: "A recognition of natural differences and hierarchy. Not all people, objects, or situations are the same, and they should not be treated equally; difference is natural.",
+                keywords: "Equality, Difference, Diversity"
+            },
+            {
+                twi: "Sɛ wo to nea ɛyɛ den a, na ɛyɛ den.",
+                english: "If you throw something hard, it is hard.",
+                explanation: "You reap what you sow. The effort, energy, or severity you put into an action will be reflected in the result or the response you receive.",
+                keywords: "Karma, Effort, Reciprocity"
+            },
+            {
+                twi: "Agyaadeɛ nkye pɛ.",
+                english: "A gift does not last forever.",
+                explanation: "Do not rely solely on inherited wealth or things given to you. True security comes from one's own continuous effort and work.",
+                keywords: "Self-reliance, Effort, Transience"
+            },
+            {
+                twi: "Akyekyedeɛ a na ɔhunu kwan.",
+                english: "It is the tortoise that knows the path.",
+                explanation: "The tortoise, though slow, is old and experienced. It teaches that wisdom and experience, often found in older people, are the best guides for navigating life's challenges.",
+                keywords: "Experience, Wisdom, Guidance"
+            },
+            {
+                twi: "Abotare ne anigyeɛ nnyina hɔ.",
+                english: "Patience and happiness do not last.",
+                explanation: "A reminder that life is cyclical. Moments of patience and contentment should be cherished, but one should also be prepared for periods of hardship or instability.",
+                keywords: "Acceptance, Change, Impermanence"
+            },
+            {
+                twi: "Obi bɛka a, na w'ate.",
+                english: "If someone says something, you listen.",
+                explanation: "Be receptive to advice and criticism. Even if a message is delivered poorly or by someone you dislike, the content may still hold valuable truth.",
+                keywords: "Listening, Advice, Humility"
+            },
+            {
+                twi: "Akokoakoko de kyea.",
+                english: "The hen uses its mouth to greet.",
+                explanation: "Use the tools and abilities you naturally possess to engage with the world and be social. Simple acts of communication are often the best form of greeting or connection.",
+                keywords: "Communication, Ability, Socializing"
+            },
+            {
+                twi: "Sɛ w'apam nsuo a, w'asoma nam.",
+                english: "If you draw water, you summon the fish.",
+                explanation: "Creating the necessary conditions or making the initial effort often attracts the desired results or opportunities. Effort precedes reward.",
+                keywords: "Opportunity, Effort, Result"
+            },
+            {
+                twi: "Kyerɛkye ne ɔdɔ.",
+                english: "Forgiveness is love.",
+                explanation: "A straightforward moral lesson emphasizing that true affection and enduring relationships require the willingness and ability to forgive others' faults.",
+                keywords: "Forgiveness, Love, Compassion"
+            },
+            {
+                twi: "Abofra hunu a, na ɔde ne nsa si bɔhwe.",
+                english: "A child knows when to rest its hand on the ground.",
+                explanation: "Know your own limits, even from a young age. It encourages self-awareness, knowing when to take a break, or when a task is too heavy.",
+                keywords: "Self-awareness, Limits, Rest"
+            },
+            {
+                twi: "Yɛtɔn asɛm kwae mu na ɛyɛ anigyeɛ.",
+                english: "We buy discourse in the forest and it is joy.",
+                explanation: "Knowledge and profound discussions are valuable, even if they are found in humble, non-traditional settings (the 'forest'). Value the wisdom, not the venue.",
+                keywords: "Knowledge, Wisdom, Value"
+            },
+            {
+                twi: "Aduane pa yɛ atoa mu.",
+                english: "Good food is in the pot.",
+                explanation: "The true quality or value of something (like food) is not apparent from the outside but is revealed upon investigation or experience. Don't judge by appearances.",
+                keywords: "Substance, Appearance, Value"
+            },
+            {
+                twi: "Sɛ wo nsa ka a, na wo nsa aka.",
+                english: "If your hand touches, then your hand has touched.",
+                explanation: "Acknowledging success or failure is important. When you have achieved something, acknowledge it, and if you have failed, acknowledge that too. Be truthful about your outcomes.",
+                keywords: "Accountability, Truth, Achievement"
+            }
+        ];
+
+        // 2. DOM Elements
+        const twiProverbEl = document.getElementById('twi-proverb');
+        const englishTranslationEl = document.getElementById('english-translation');
+        const explanationEl = document.getElementById('explanation');
+        const nextProverbBtn = document.getElementById('next-proverb-btn');
+
+        let lastIndex = -1; // To ensure the next proverb is different from the last one
+
+        // 3. Main Function
+        function displayRandomProverb() {
+            // Choose a random index
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * proverbs.length);
+            } while (newIndex === lastIndex && proverbs.length > 1); // Ensure it's not the same as the last one (unless there's only one)
+            
+            lastIndex = newIndex;
+            const proverb = proverbs[newIndex];
+
+            // Apply transition for a smooth update
+            twiProverbEl.style.opacity = '0';
+            englishTranslationEl.style.opacity = '0';
+            explanationEl.style.opacity = '0';
+
+            // Wait for a brief moment before updating content
+            setTimeout(() => {
+                twiProverbEl.textContent = proverb.twi;
+                englishTranslationEl.textContent = proverb.english;
+                explanationEl.textContent = proverb.explanation;
+
+                // Fade content back in
+                twiProverbEl.style.opacity = '1';
+                englishTranslationEl.style.opacity = '1';
+                explanationEl.style.opacity = '1';
+            }, 150); // Shorter duration than the CSS transition
+        }
+
+        // 4. Event Listeners
+        window.onload = () => {
+            // Display a proverb when the page first loads
+            displayRandomProverb();
+        };
+
+        nextProverbBtn.addEventListener('click', displayRandomProverb);
+
+    </script>
+</body>
+</html>
